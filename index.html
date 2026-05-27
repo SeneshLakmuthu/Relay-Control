@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 Relay Controller</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: url('bg.jpeg') no-repeat center center fixed;
+      background-size: cover;
+      overflow-x: hidden;
+    }
+
+    .overlay {
+      background: rgba(0,0,0,0.6);
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .relay {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: none;
+      font-size: 35px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .off {
+      background: red;
+      box-shadow: 0 0 25px red;
+    }
+
+    .on {
+      background: green;
+      box-shadow: 0 0 25px lime;
+    }
+
+    @media(max-width:600px){
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay">
+  <h1>තල්පිටියේ මහා පහන් කූඩුව</h1>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+
+  // ===== NODEMCU IP =====
+  const ip = "192.168.8.116";
+
+  const grid = document.getElementById('grid');
+
+  let relayState = Array(12).fill(false);
+
+  for(let i=0;i<12;i++) {
+
+    const btn = document.createElement('button');
+
+    btn.innerText = i + 1;
+
+    btn.className = 'relay off';
+
+    btn.onclick = async () => {
+
+      relayState[i] = !relayState[i];
+
+      if(relayState[i]) {
+
+        btn.className = 'relay on';
+
+        fetch(`http://${ip}/ON${i}`);
+
+      } else {
+
+        btn.className = 'relay off';
+
+        fetch(`http://${ip}/OFF${i}`);
+      }
+    }
+
+    grid.appendChild(btn);
+  }
+
+</script>
+
+</body>
+</html>
